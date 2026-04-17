@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: transparent; }
+#diagram-container {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  display: block;
+  margin: 0 auto;
+}
+svg { display: block; width: 100%; height: auto; }
+
+.chip { cursor: pointer; }
+.chip-rect { transition: filter 0.15s ease; }
+.chip:hover .chip-rect { filter: brightness(0.92) drop-shadow(0 0 5px rgba(0,0,0,0.18)); }
+
+#popup {
+  display: none;
+  position: absolute;
+  width: 230px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.14), 0 1px 4px rgba(0,0,0,0.07);
+  z-index: 100;
+  font-family: Georgia, 'Times New Roman', serif;
+  overflow: hidden;
+  animation: popIn 0.14s ease;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(-3px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+#popup-bar { height: 6px; }
+#popup-inner { padding: 11px 13px 13px; }
+#popup-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#popup-title {
+  font-weight: bold;
+  font-size: 11.5px;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+#popup-close {
+  cursor: pointer;
+  font-size: 18px;
+  color: #bbb;
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+#popup-close:hover { color: #555; }
+#popup-content {
+  font-size: 10.5px;
+  color: #454545;
+  line-height: 1.65;
+}
+</style>
+</head>
+<body>
+<div id="diagram-container">
+
+<svg viewBox="0 0 680 656" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, 'Times New Roman', serif">
+<defs>
+  <linearGradient id="speedGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%"   stop-color="#2A9D8F"/>
+    <stop offset="42%"  stop-color="#C8914A"/>
+    <stop offset="100%" stop-color="#3A1F0A"/>
+  </linearGradient>
+</defs>
+
+<!-- Background -->
+<rect width="680" height="656" fill="#FAFAF7"/>
+
+<!-- TITLE -->
+<text x="340" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#2C2C2C">Three Cycles, Three Timescales</text>
+<text x="340" y="44" text-anchor="middle" font-size="10.5" font-style="italic" fill="#555">Carbon, nitrogen, and phosphorus all cycle through living systems — but at very different speeds</text>
+
+<!-- COLUMN HEADERS -->
+<rect x="84"  y="54" width="188" height="34" rx="8" fill="#5B8FA8"/>
+<text x="178" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Carbon</text>
+<text x="178" y="81" text-anchor="middle" font-size="8.5" font-style="italic" fill="#D4EAF5">CO₂ and organic carbon</text>
+
+<rect x="276" y="54" width="188" height="34" rx="8" fill="#2A9D8F"/>
+<text x="370" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Nitrogen</text>
+<text x="370" y="81" text-anchor="middle" font-size="8.5" font-style="italic" fill="#C8EAE6">N₂, NH₄⁺, NO₃⁻</text>
+
+<rect x="468" y="54" width="184" height="34" rx="8" fill="#9B7FAC"/>
+<text x="560" y="68" text-anchor="middle" font-size="13" font-weight="bold" fill="white">Phosphorus</text>
+<text x="560" y="81" text-anchor="middle" font-size="8.5" font-style="italic" fill="#DDD5E8">PO₄³⁻ and organic phosphorus</text>
+
+<!-- SPEED GRADIENT BAR -->
+<rect x="10" y="94" width="12" height="416" rx="6" fill="url(#speedGrad)"/>
+
+<!-- TIER BACKGROUNDS -->
+<rect x="84" y="94"  width="568" height="178" fill="#EBF7F5" opacity="0.48"/>
+<rect x="84" y="275" width="568" height="100" fill="#FDF4E8" opacity="0.48"/>
+<rect x="84" y="378" width="568" height="132" fill="#EDE0D4" opacity="0.38"/>
+
+<!-- OUTER BORDER AND DIVIDERS -->
+<rect x="84" y="94" width="568" height="416" fill="none" stroke="#ddd" stroke-width="1"/>
+<line x1="276" y1="94"  x2="276" y2="510" stroke="#ddd" stroke-width="1"/>
+<line x1="468" y1="94"  x2="468" y2="510" stroke="#ddd" stroke-width="1"/>
+<line x1="84"  y1="273" x2="652" y2="273" stroke="#ddd" stroke-width="1"/>
+<line x1="84"  y1="376" x2="652" y2="376" stroke="#ddd" stroke-width="1"/>
+
+<!-- TIER LABELS -->
+<text x="54" y="183" transform="rotate(-90,54,183)" text-anchor="middle" font-size="10" font-weight="bold" letter-spacing="1.5" fill="#2A9D8F">FAST</text>
+<text x="54" y="325" transform="rotate(-90,54,325)" text-anchor="middle" font-size="10" font-weight="bold" letter-spacing="1.5" fill="#C8914A">MEDIUM</text>
+<text x="54" y="444" transform="rotate(-90,54,444)" text-anchor="middle" font-size="10" font-weight="bold" letter-spacing="1.5" fill="#5A2E08">SLOW</text>
+
+<!-- TIER TIMESCALE LABELS -->
+<text x="88" y="104" font-size="8" font-style="italic" fill="#2A9D8F">seconds to years</text>
+<text x="88" y="287" font-size="8" font-style="italic" fill="#C8914A">months to centuries</text>
+<text x="88" y="390" font-size="8" font-style="italic" fill="#5A2E08">thousands to hundreds of millions of years</text>
+
+<!-- ===================== FAST TIER ===================== -->
+
+<!-- FAST CARBON: Photosynthesis -->
+<g class="chip" onclick="showPopup('c-photo', event)">
+  <rect x="101" y="118" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="132" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Photosynthesis</text>
+  <text x="178" y="145" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">hours to days</text>
+</g>
+
+<!-- FAST CARBON: Respiration -->
+<g class="chip" onclick="showPopup('c-resp', event)">
+  <rect x="101" y="156" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Respiration</text>
+  <text x="178" y="183" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">minutes to hours</text>
+</g>
+
+<!-- FAST CARBON: Ocean gas exchange -->
+<g class="chip" onclick="showPopup('c-ocean', event)">
+  <rect x="101" y="194" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="208" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Ocean gas exchange</text>
+  <text x="178" y="221" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">days to centuries</text>
+</g>
+
+<!-- FAST NITROGEN: Plant uptake -->
+<g class="chip" onclick="showPopup('n-uptake', event)">
+  <rect x="293" y="118" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="370" y="132" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Plant uptake</text>
+  <text x="370" y="145" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">hours to days</text>
+</g>
+
+<!-- FAST NITROGEN: Nitrogen fixation -->
+<g class="chip" onclick="showPopup('n-fix', event)">
+  <rect x="293" y="156" width="154" height="34" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.5" class="chip-rect"/>
+  <text x="370" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Nitrogen fixation ★</text>
+  <text x="370" y="183" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">days to weeks</text>
+</g>
+
+<!-- FAST NITROGEN: Denitrification -->
+<g class="chip" onclick="showPopup('n-deni', event)">
+  <rect x="293" y="194" width="154" height="34" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.5" class="chip-rect"/>
+  <text x="370" y="208" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Denitrification ★</text>
+  <text x="370" y="221" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">days to weeks</text>
+</g>
+
+<!-- FAST PHOSPHORUS: Plant uptake -->
+<g class="chip" onclick="showPopup('p-uptake', event)">
+  <rect x="483" y="118" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="132" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Plant uptake</text>
+  <text x="560" y="145" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">hours to days</text>
+</g>
+
+<!-- FAST PHOSPHORUS: Biological cycling -->
+<g class="chip" onclick="showPopup('p-bio', event)">
+  <rect x="483" y="156" width="154" height="34" rx="6" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="170" text-anchor="middle" font-size="10" font-weight="bold" fill="#1A6B61">Biological cycling</text>
+  <text x="560" y="183" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">days to years</text>
+</g>
+
+<!-- ===================== MEDIUM TIER ===================== -->
+
+<!-- MEDIUM CARBON: Decomposition -->
+<g class="chip" onclick="showPopup('c-decomp', event)">
+  <rect x="101" y="296" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="309" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Decomposition</text>
+  <text x="178" y="321" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">months to years</text>
+</g>
+
+<!-- MEDIUM CARBON: Deep ocean storage -->
+<g class="chip" onclick="showPopup('c-deep', event)">
+  <rect x="101" y="330" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="343" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Deep ocean storage</text>
+  <text x="178" y="355" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">decades to centuries</text>
+</g>
+
+<!-- MEDIUM NITROGEN: Mineralization -->
+<g class="chip" onclick="showPopup('n-mineral', event)">
+  <rect x="293" y="296" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="370" y="309" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Mineralization</text>
+  <text x="370" y="321" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">weeks to months</text>
+</g>
+
+<!-- MEDIUM NITROGEN: Soil nitrogen pool -->
+<g class="chip" onclick="showPopup('n-pool', event)">
+  <rect x="293" y="330" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="370" y="343" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Soil nitrogen pool</text>
+  <text x="370" y="355" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">months to years</text>
+</g>
+
+<!-- MEDIUM PHOSPHORUS: Decomposition -->
+<g class="chip" onclick="showPopup('p-decomp', event)">
+  <rect x="483" y="296" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="309" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Decomposition</text>
+  <text x="560" y="321" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">months to years</text>
+</g>
+
+<!-- MEDIUM PHOSPHORUS: Soil leaching -->
+<g class="chip" onclick="showPopup('p-leach', event)">
+  <rect x="483" y="330" width="154" height="30" rx="6" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="343" text-anchor="middle" font-size="10" font-weight="bold" fill="#8A5520">Soil leaching</text>
+  <text x="560" y="355" text-anchor="middle" font-size="8.5" font-style="italic" fill="#555">years to decades</text>
+</g>
+
+<!-- ===================== SLOW TIER ===================== -->
+
+<!-- SLOW CARBON: Fossil fuel formation -->
+<g class="chip" onclick="showPopup('c-fossil', event)">
+  <rect x="101" y="398" width="154" height="36" rx="6" fill="#E0C9B4" stroke="#5A2E08" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="413" text-anchor="middle" font-size="10" font-weight="bold" fill="#3A1505">Fossil fuel formation</text>
+  <text x="178" y="426" text-anchor="middle" font-size="8.5" font-style="italic" fill="#5A3020">millions of years</text>
+</g>
+
+<!-- SLOW CARBON: Volcanic return -->
+<g class="chip" onclick="showPopup('c-volcanic', event)">
+  <rect x="101" y="440" width="154" height="36" rx="6" fill="#E0C9B4" stroke="#5A2E08" stroke-width="1.2" class="chip-rect"/>
+  <text x="178" y="455" text-anchor="middle" font-size="10" font-weight="bold" fill="#3A1505">Volcanic return</text>
+  <text x="178" y="468" text-anchor="middle" font-size="8.5" font-style="italic" fill="#5A3020">tens–hundreds of millions of years</text>
+</g>
+
+<!-- SLOW NITROGEN: Special dashed box — no geological loop -->
+<g class="chip" onclick="showPopup('n-nogeo', event)">
+  <rect x="293" y="398" width="154" height="78" rx="6" fill="#F7F7F5" stroke="#AAAAAA" stroke-width="1.5" stroke-dasharray="5,3" class="chip-rect"/>
+  <text x="370" y="422" text-anchor="middle" font-size="10" font-weight="bold" fill="#555">No geological loop</text>
+  <text x="370" y="438" text-anchor="middle" font-size="9" font-style="italic" fill="#777">The atmosphere is</text>
+  <text x="370" y="451" text-anchor="middle" font-size="9" font-style="italic" fill="#777">the reservoir. Bacteria</text>
+  <text x="370" y="464" text-anchor="middle" font-size="9" font-style="italic" fill="#777">continuously replenish it.</text>
+</g>
+
+<!-- SLOW PHOSPHORUS: Rock weathering -->
+<g class="chip" onclick="showPopup('p-weather', event)">
+  <rect x="483" y="398" width="154" height="36" rx="6" fill="#E0C9B4" stroke="#5A2E08" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="413" text-anchor="middle" font-size="10" font-weight="bold" fill="#3A1505">Rock weathering</text>
+  <text x="560" y="426" text-anchor="middle" font-size="8.5" font-style="italic" fill="#5A3020">thousands to millions of years</text>
+</g>
+
+<!-- SLOW PHOSPHORUS: Tectonic uplift -->
+<g class="chip" onclick="showPopup('p-tectonic', event)">
+  <rect x="483" y="440" width="154" height="36" rx="6" fill="#E0C9B4" stroke="#5A2E08" stroke-width="1.2" class="chip-rect"/>
+  <text x="560" y="455" text-anchor="middle" font-size="10" font-weight="bold" fill="#3A1505">Tectonic uplift</text>
+  <text x="560" y="468" text-anchor="middle" font-size="8.5" font-style="italic" fill="#5A3020">tens–hundreds of millions of years</text>
+</g>
+
+<!-- ===================== LEGEND ===================== -->
+<rect x="84" y="514" width="568" height="24" rx="0" fill="#F0F0EE" stroke="#ddd" stroke-width="1"/>
+<rect x="96"  y="520" width="10" height="10" rx="2" fill="#E8FAF8" stroke="#2A9D8F" stroke-width="1.2"/>
+<text x="110" y="529" font-size="8" fill="#444">Biological process</text>
+<rect x="210" y="520" width="10" height="10" rx="2" fill="#FEF5E8" stroke="#C8914A" stroke-width="1.5"/>
+<text x="224" y="529" font-size="8" fill="#444">Critical bacterial transformation ★</text>
+<rect x="396" y="520" width="10" height="10" rx="2" fill="#E0C9B4" stroke="#5A2E08" stroke-width="1.2"/>
+<text x="410" y="529" font-size="8" fill="#444">Geological process</text>
+<rect x="520" y="520" width="10" height="10" rx="2" fill="#F7F7F5" stroke="#AAAAAA" stroke-width="1.5" stroke-dasharray="3,2"/>
+<text x="534" y="529" font-size="8" fill="#444">Unique to nitrogen</text>
+
+<!-- KEY PATTERN BOX — aligned to grid width x=84, width=568 -->
+<rect x="84" y="542" width="568" height="76" rx="8" fill="white" stroke="#ddd" stroke-width="1"/>
+<text x="368" y="558" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#2C2C2C" letter-spacing="0.3">KEY PATTERN</text>
+<text x="368" y="571" text-anchor="middle" font-size="9" font-style="italic" fill="#444">All three cycles have fast biological loops. Carbon and phosphorus also include</text>
+<text x="368" y="582" text-anchor="middle" font-size="9" font-style="italic" fill="#444">slow geological loops that take millions of years.</text>
+<text x="368" y="596" text-anchor="middle" font-size="9" font-style="italic" fill="#444">Nitrogen is different: its vast atmospheric reservoir is continuously maintained by microbial</text>
+<text x="368" y="607" text-anchor="middle" font-size="9" font-style="italic" fill="#444">processes, allowing the cycle to operate without a slow geological return.</text>
+
+<!-- Tagline -->
+<text x="10" y="648" text-anchor="start" font-size="11" font-style="italic" fill="#888">Environmental Science through Nature's Genius</text>
+
+</svg>
+
+<!-- Popup -->
+<div id="popup">
+  <div id="popup-bar"></div>
+  <div id="popup-inner">
+    <div id="popup-header">
+      <span id="popup-title"></span>
+      <span id="popup-close" onclick="closePopup()">&#215;</span>
+    </div>
+    <p id="popup-content"></p>
+  </div>
+</div>
+
+</div>
+
+<script>
+const popupData = {
+
+  'c-resp': {
+    color: '#2A9D8F',
+    title: 'Respiration — Carbon (Fast)',
+    content: "Every living cell breaks down glucose continuously, releasing CO₂ within minutes to hours. The carbon you exhale right now may have been fixed by a plant within the past few days. This is the fastest and most constant loop in the entire carbon cycle."
+  },
+  'c-photo': {
+    color: '#2A9D8F',
+    title: 'Photosynthesis — Carbon (Fast)',
+    content: "Plants and phytoplankton pull CO₂ from the atmosphere and lock it into sugars within hours of sunlight. Globally, photosynthesis removes about 120 billion metric tons of CO₂ per year, the main entry point for carbon into all food webs."
+  },
+  'c-ocean': {
+    color: '#2A9D8F',
+    title: 'Ocean Gas Exchange — Carbon (Fast to Medium)',
+    content: "CO₂ moves between the atmosphere and ocean surface continuously, driven by concentration differences. Surface exchange happens within days, but carbon that mixes into deep water can remain there for centuries. This wide range is why it spans the fast to medium boundary, and it links atmospheric carbon directly to ocean chemistry and climate."
+  },
+  'c-decomp': {
+    color: '#C8914A',
+    title: 'Decomposition — Carbon (Medium)',
+    content: "Bacteria and fungi break down dead organic matter and release its carbon as CO₂ over months to years. In warm tropical forests this happens within weeks; in cold or dry environments carbon can persist for decades. Decomposition sits in the medium tier because it is slower than respiration but faster than geological processes."
+  },
+  'c-deep': {
+    color: '#C8914A',
+    title: 'Deep Ocean Storage — Carbon (Medium)',
+    content: "Carbon carried to the deep ocean by sinking organisms and currents can stay there for centuries to over a thousand years before returning to the surface and atmosphere. This biological pump makes the deep ocean a significant medium-term carbon reservoir."
+  },
+  'c-fossil': {
+    color: '#5A2E08',
+    title: 'Fossil Fuel Formation — Carbon (Slow)',
+    content: "When organisms are buried before decomposing, their carbon enters long-term geological storage. Over millions of years, this material becomes coal, oil, or gas, removing carbon from the active cycle for extremely long timescales. This is why it belongs in the slow tier."
+  },
+  'c-volcanic': {
+    color: '#5A2E08',
+    title: 'Volcanic Return — Carbon (Slow)',
+    content: "Carbon stored in rock returns through tectonic uplift and volcanic activity. Weathering and eruptions release CO₂ over tens to hundreds of millions of years, making this the slowest step in the carbon cycle."
+  },
+
+  'n-uptake': {
+    color: '#2A9D8F',
+    title: 'Plant Uptake — Nitrogen (Fast)',
+    content: "Plant roots absorb ammonium and nitrate from soil water within hours to days. This is the entry point for nitrogen into the food web. Every protein in every animal traces its nitrogen back through this step. This rapid uptake helps keep nitrogen cycling quickly through ecosystems."
+  },
+  'n-fix': {
+    color: '#C8914A',
+    title: 'Nitrogen Fixation ★ — Critical Bacterial Step (Fast)',
+    content: "Nitrogen-fixing bacteria break N₂'s triple bond and convert it into ammonia on short biological timescales. This is one of the two critical bacterial steps that make nitrogen available to life. Without fixation, no new nitrogen enters the biological pool. The ★ marks this as a specialized transformation that only a small group of organisms can perform."
+  },
+  'n-deni': {
+    color: '#C8914A',
+    title: 'Denitrification ★ — Critical Bacterial Step (Fast)',
+    content: "Denitrifying bacteria convert nitrate back to N₂ gas on short biological timescales, returning nitrogen to the atmosphere. This is the cycle's exit point. Without it, nitrogen would accumulate in soils and water. The ★ marks this as a specialized transformation that only certain bacteria can perform."
+  },
+  'n-mineral': {
+    color: '#C8914A',
+    title: 'Mineralization — Nitrogen (Medium)',
+    content: "Decomposers break down organic nitrogen into ammonium, a process called mineralization. This makes nitrogen available again for plant uptake. The term refers to the conversion of organic compounds into dissolved inorganic mineral ions, not to the rock-forming process that shares the word.\n\nA similar process occurs in the phosphorus cycle. Nitrogen's pathway is more complex because nitrifying bacteria then convert that ammonium further into nitrate before plants absorb it."
+  },
+  'n-pool': {
+    color: '#7A9A5C',
+    title: 'Soil Nitrogen Pool — Nitrogen (Medium)',
+    content: "Fixed nitrogen cycles through soil as ammonium and nitrate for months to years. It can be taken up by plants, lost through leaching into groundwater, or converted back to N₂ by denitrifying bacteria. Because nitrate is mobile, this pool can be quickly lost through leaching after rainfall. Its size at any moment determines how productive an ecosystem can be."
+  },
+  'n-nogeo': {
+    color: '#888888',
+    title: 'No Geological Loop — Nitrogen is Different',
+    content: "Unlike carbon and phosphorus, nitrogen does not cycle through rock. The atmosphere itself is the main reservoir, and bacterial processes move nitrogen in and out of it through fixation and denitrification.\n\nThis keeps nitrogen cycling primarily on fast to medium biological timescales rather than slow geological ones."
+  },
+
+  'p-uptake': {
+    color: '#2A9D8F',
+    title: 'Plant Uptake — Phosphorus (Fast)',
+    content: "Plant roots absorb phosphate ions from soil water within hours to days, just as they absorb nitrogen. Unlike nitrogen, phosphorus cannot be fixed from the atmosphere. Every phosphate ion in living tissue was originally weathered from rock. Once in the biological cycle, it moves quickly."
+  },
+  'p-bio': {
+    color: '#2A9D8F',
+    title: 'Biological Cycling — Phosphorus (Fast)',
+    content: "Once absorbed by plants, phosphorus moves through food webs quickly. Animals eat plants, decomposers break down waste and dead matter, and phosphorus cycles back to the soil pool within days to years. This fast biological loop is why ecosystems can remain productive even when the slow geological supply is limited, even though new phosphorus enters the system very slowly from rock weathering."
+  },
+  'p-decomp': {
+    color: '#C8914A',
+    title: 'Decomposition — Phosphorus (Medium)',
+    content: "Decomposers release phosphate from dead organic matter over months to years, making it available for plant uptake again. This is the same process as nitrogen's mineralization step; phosphorus simply skips the additional bacterial conversion that nitrogen undergoes, moving more directly back into a form plants can absorb."
+  },
+  'p-leach': {
+    color: '#C8914A',
+    title: 'Soil Leaching — Phosphorus (Medium)',
+    content: "Phosphate moves slowly through soil water and can reach groundwater or streams over years to decades. Once it enters deep water or sediments, it can be effectively removed from the active cycle, contributing to phosphorus limitation. When this phosphorus reaches lakes or coastal waters, it can fuel algal blooms."
+  },
+  'p-weather': {
+    color: '#5A2E08',
+    title: 'Rock Weathering — Phosphorus (Slow)',
+    content: "Phosphorus starts locked in rock minerals. Rain and chemical reactions slowly break down phosphate-containing minerals and release phosphate ions into soil over thousands to millions of years. This is the only input of new phosphorus into the biological cycle. There is no atmospheric reservoir to draw from."
+  },
+  'p-tectonic': {
+    color: '#5A2E08',
+    title: 'Tectonic Uplift — Phosphorus (Slow)',
+    content: "Phosphorus buried in ocean sediments returns to land only when tectonic forces lift those rocks above sea level, a process that takes tens to hundreds of millions of years. This slow return is why phosphorus depends entirely on geological cycling."
+  }
+
+};
+
+function showPopup(id, event) {
+  event.stopPropagation();
+  const data = popupData[id];
+  if (!data) return;
+
+  document.getElementById('popup-bar').style.background = data.color;
+  document.getElementById('popup-title').textContent = data.title;
+  const contentEl = document.getElementById('popup-content');
+  contentEl.innerHTML = data.content
+    .split('\n\n')
+    .map(p => `<p style="font-size:10.5px;line-height:1.65;color:#454545;margin-bottom:6px">${p}</p>`)
+    .join('');
+
+  const popup = document.getElementById('popup');
+  const container = document.getElementById('diagram-container');
+  const cRect = container.getBoundingClientRect();
+
+  let x = event.clientX - cRect.left;
+  let y = event.clientY - cRect.top;
+
+  const pw = 230, ph = 160;
+  x = (x + pw + 16 > cRect.width) ? x - pw - 10 : x + 12;
+  y = Math.max(4, Math.min(y - 16, cRect.height - ph - 4));
+
+  popup.style.left = x + 'px';
+  popup.style.top  = y + 'px';
+  popup.style.display = 'block';
+}
+
+function closePopup() {
+  document.getElementById('popup').style.display = 'none';
+}
+
+document.getElementById('diagram-container').addEventListener('click', function(e) {
+  const popup = document.getElementById('popup');
+  if (popup.style.display !== 'none' && !popup.contains(e.target)) {
+    closePopup();
+  }
+});
+</script>
+</body>
+</html>
